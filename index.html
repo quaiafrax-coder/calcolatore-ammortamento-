@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calcolatore di ammortamento</title>
+<style>
+:root{--bg:#f3f7f5;--fg:#14302a;--card:#fff;--line:#bfd3cc;--acc:#0b6b55;--on:#fff}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#10201c;--fg:#e3f0eb;--card:#182d27;--line:#345048;--acc:#5cc9a8;--on:#08251d}}
+body{font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--fg);max-width:40rem;margin:auto;padding:1rem}
+label{display:block;margin:.8rem 0 .2rem}
+input,select,button{font:inherit;width:100%;box-sizing:border-box;padding:.6rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
+button{background:var(--acc);color:var(--on);margin-top:1rem;cursor:pointer}
+.t{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:.4rem;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+</style>
+</head>
+<body>
+<h1>Calcolatore di ammortamento</h1>
+<form id="f">
+<label for="c">Importo del prestito (€)</label><input id="c" type="number" min="1" step="0.01" value="10000" required>
+<label for="i">Tasso annuo (%)</label><input id="i" type="number" min="0" step="0.01" value="5" required>
+<label for="a">Durata (anni)</label><input id="a" type="number" min="1" max="50" step="1" value="5" required>
+<label for="m">Tipo di piano</label>
+<select id="m"><option value="fr">Francese (rata costante)</option><option value="it">Italiano (quota capitale costante)</option></select>
+<button>Calcola il piano</button>
+</form>
+<p id="s" aria-live="polite"></p>
+<div class="t"><table id="t"></table></div>
+<p><small>Rate mensili, tasso mensile = tasso annuo / 12. Strumento per studio: non è un'offerta di prestito.</small></p>
+<script>
+const $=id=>document.getElementById(id);
+const eur=x=>x.toLocaleString('it-IT',{style:'currency',currency:'EUR'});
+function calcola(){
+  const C=+$('c').value, r=+$('i').value/1200, n=$('a').value*12, fr=$('m').value==='fr';
+  const rata=r?C*r/(1-Math.pow(1+r,-n)):C/n;
+  let debito=C, interessi=0, righe='<tr><th>Mese</th><th>Rata</th><th>Interessi</th><th>Capitale</th><th>Debito residuo</th></tr>';
+  for(let k=1;k<=n;k++){
+    const q=debito*r, cap=fr?rata-q:C/n;
+    debito-=cap; interessi+=q;
+    righe+=`<tr><td>${k}</td><td>${eur(cap+q)}</td><td>${eur(q)}</td><td>${eur(cap)}</td><td>${eur(Math.abs(debito)<0.005?0:debito)}</td></tr>`;
+  }
+  $('t').innerHTML=righe;
+  $('s').textContent=`Interessi totali: ${eur(interessi)}. Totale da restituire: ${eur(C+interessi)}.`;
+}
+$('f').addEventListener('submit',e=>{e.preventDefault();calcola()});
+calcola();
+</script>
+</body>
+</html>
